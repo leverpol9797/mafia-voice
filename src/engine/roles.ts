@@ -200,6 +200,14 @@ export function defaultSettings(maxPlayers = 10): Settings {
 
 export function presetFor(count: number): RoleId[] {
   if (DEFAULT_PRESETS[count]) return [...DEFAULT_PRESETS[count]];
+  if (count < 4) {
+    // برای اعداد کم که پیش‌نمایش اختصاصی ندارند: مافیا + چند شهروند
+    const mafiaCount = Math.max(1, Math.ceil(count / 2));
+    const roles: RoleId[] = [];
+    for (let i = 0; i < mafiaCount; i++) roles.push('mafia');
+    while (roles.length < count) roles.push('citizen');
+    return roles;
+  }
   // بالاتر از ۱۰: به ازای هر بازیکن اضافه یک شهروند ساده
   const base = [...DEFAULT_PRESETS[10]];
   for (let i = 10; i < count; i++) base.push('citizen');

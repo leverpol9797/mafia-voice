@@ -380,4 +380,59 @@ describe('فیلتر state', () => {
     expect(view.god.roles).toHaveLength(6);
     expect(view.settings).toBeTruthy();
   });
+
+  it('در لابی بازیکن زنده است و نقش‌ها را نمی‌بیند؛ راوی پیش‌نمایش و تنظیمات دارد', () => {
+    const members = new Map(
+      ['a', 'b'].map((id, i) => [
+        id,
+        {
+          id,
+          name: `P${i + 1}`,
+          seat: i + 1,
+          token: 't',
+          connected: true,
+          joinedAt: 0,
+          muted: false,
+          banned: false,
+        },
+      ]),
+    );
+    const lobby: ViewSource = {
+      code: 'ABC123',
+      locked: false,
+      paused: false,
+      revealRoles: false,
+      game: null,
+      members,
+      timer: null,
+      privateState: { active: false, targets: [] },
+      narratorOnline: true,
+      rolesOverride: null,
+      settingsOverride: null,
+    };
+    const player = buildView(lobby, {
+      id: 'a',
+      role: 'player',
+      playerId: 'a',
+      rtt: 10,
+      codec: 'opus',
+      audioReady: true,
+    }) as Record<string, any>;
+    expect(player.phase).toBe('lobby');
+    expect(player.you.alive).toBe(true);
+    expect(player.roleNames).toBeUndefined();
+    expect(player.settings).toBeUndefined();
+    expect(player.canStart).toBe(false);
+
+    const narrator = buildView(lobby, {
+      id: 'narrator',
+      role: 'narrator',
+      playerId: null,
+      rtt: 5,
+      codec: 'opus',
+      audioReady: true,
+    }) as Record<string, any>;
+    expect(narrator.roleNames).toHaveLength(2);
+    expect(narrator.settings.maxPlayers).toBeGreaterThanOrEqual(2);
+  });
 });

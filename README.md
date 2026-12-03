@@ -9,7 +9,9 @@
 - ذخیره‌سازی: یک فایل snapshot روی دیسک (بدون دیتابیس، بدون Redis)
 - رابط کاربری: فارسی/RTL، موبایل‌فرست، دو پوسته‌ی تاریک/روشن
 
-> نسخه‌ی آنلاین: پس از استقرار، آدرس HTTPS سرویس Railway در بخش «استقرار» همین فایل ثبت می‌شود.
+> نسخه‌ی آنلاین: **https://mafia-voice-production.up.railway.app**
+>
+> سرویس روی Railway (پلن رایگان، یک replica، Volume روی `/data`) اجرا می‌شود. صفحه‌ی تست صدا: `/audio-test` — راهنمای سریع: `/help`
 
 ---
 
@@ -199,7 +201,7 @@ flowchart LR
 ## تست‌ها
 
 ```bash
-npm test          # ۳۴ تست واحد: موتور قواعد + مسیریابی صدا + snapshot + فیلتر state
+npm test          # ۳۵ تست واحد: موتور قواعد + مسیریابی صدا + snapshot + فیلتر state
 npm run build     # بررسی TypeScript
 npm run simulate  # شبیه‌سازی کامل بازی با بات‌ها روی سرور محلی
 ```
@@ -210,6 +212,7 @@ npm run simulate  # شبیه‌سازی کامل بازی با بات‌ها ر�
 - `bots/lobby.ts` — ساخت اتاق و اتصال بازیکن‌های فیک برای تست دستی UI.
 
 گزارش تست: [`docs/test-report.md`](docs/test-report.md)
+مصرف منابع و هزینه: [`docs/resource-usage.md`](docs/resource-usage.md)
 
 ---
 
