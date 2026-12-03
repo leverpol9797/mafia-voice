@@ -11,8 +11,9 @@ npm test
 ```
 ✓ tests/engine.test.ts (26 tests)
 ✓ tests/audio.test.ts  ( 9 tests)
-Test Files  2 passed (2)
-     Tests  35 passed (35)
+✓ tests/auth.test.ts   ( 5 tests)
+Test Files  3 passed (3)
+     Tests 40 passed (40)
 ```
 
 ### پوشش قواعد (`tests/engine.test.ts`)
@@ -29,6 +30,10 @@ Test Files  2 passed (2)
 - snapshot: round-trip کامل JSON
 - فیلتر state: بازیکن نقش دیگران را نمی‌بیند، راوی God View کامل دارد
 - فیلتر state: در لابی بازیکن زنده است و نقش‌ها را نمی‌بیند؛ راوی پیش‌نمایش و تنظیمات دارد
+
+### پوشش هویت (`tests/auth.test.ts`)
+
+- مقایسه‌ی constant-time کلید راوی؛ طول متفاوت؛ رشته‌ی خالی؛ حالت بدون محدودیت
 
 ### پوشش صدا (`tests/audio.test.ts`)
 

@@ -2,13 +2,13 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { timingSafeEqual } from 'node:crypto';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { RoomManager } from './server/rooms.js';
 import type { Room } from './server/room.js';
 import type { Client } from './server/types.js';
 import { parseClientMessage } from './server/protocol.js';
 import { normalizeRoomCode } from './server/ids.js';
+import { narratorKeyOk } from './server/auth.js';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = '0.0.0.0';
@@ -204,7 +204,7 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
     if (msg.t === 'narrator.create') {
       if (NARRATOR_KEY) {
         const key = typeof msg.key === 'string' ? msg.key : '';
-        const ok = key.length === NARRATOR_KEY.length && timingSafeEqual(Buffer.from(key, 'utf8'), Buffer.from(NARRATOR_KEY, 'utf8'));
+        const ok = key.length === NARRATOR_KEY.length && narratorKeyOk(NARRATOR_KEY, key);
         const att = narratorAttempts.get(ip);
         const count = ok ? 0 : (att?.count ?? 0) + 1;
         if (!ok) {
