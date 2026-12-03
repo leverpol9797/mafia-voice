@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#0b1020" />
     <title>مافیا صوتی — راوی</title>
     <link rel="stylesheet" href="/css/app.css?v=3" />
+        <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
   </head>
   <body>
@@ -101,5 +102,10 @@
     <div id="modalHost"></div>
     <script src="/vendor/qrcode.js"></script>
     <script type="module" src="/js/narrator.js?v=3"></script>
-  </body>
+        <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      }
+    </script>
+</body>
 </html>

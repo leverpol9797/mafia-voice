@@ -1,0 +1,22 @@
+{
+  "name": "مافیا صوتی (Mafia Voice)",
+  "short_name": "مافیا صوتی",
+  "description": "بازی مافیا با صدای واقعی در مرورگر، بدون نصب و بدون لاگین.",
+  "id": "/",
+  "start_url": "/?room=",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "lang": "fa",
+  "dir": "rtl",
+  "categories": ["games", "social"],
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

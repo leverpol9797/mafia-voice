@@ -41,6 +41,8 @@ const PAGES: Record<string, string> = {
   '/narrator': 'narrator.html',
   '/audio-test': 'audio-test.html',
   '/help': 'help.html',
+  '/manifest.webmanifest': 'manifest.webmanifest',
+  '/sw.js': 'sw.js',
 };
 
 function securityHeaders(res: ServerResponse): void {

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>تست صدا — مافیا صوتی</title>
     <link rel="stylesheet" href="/css/app.css?v=3" />
+    <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body>
     <header class="appbar">
@@ -50,5 +51,10 @@
       </div>
     </main>
     <script type="module" src="/js/audiotest.js?v=3"></script>
-  </body>
+        <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      }
+    </script>
+</body>
 </html>
