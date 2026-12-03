@@ -22,6 +22,7 @@ export class RoomManager {
     } catch {
       /* ignore */
     }
+    console.log(`[rooms] data=${dataDir} file=${this.file} exists=${existsSync(this.file)}`);
     this.load();
   }
 
