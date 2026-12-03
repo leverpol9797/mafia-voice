@@ -51,7 +51,7 @@ function securityHeaders(res: ServerResponse): void {
 async function serveStatic(req: IncomingMessage, res: ServerResponse, pathname: string): Promise<void> {
   let rel = PAGES[pathname];
   if (!rel) {
-    if (pathname.startsWith('/css/') || pathname.startsWith('/js/') || pathname.startsWith('/assets/')) {
+    if (pathname.startsWith('/css/') || pathname.startsWith('/js/') || pathname.startsWith('/assets/') || pathname.startsWith('/vendor/')) {
       rel = pathname.slice(1);
     } else {
       res.statusCode = 404;
