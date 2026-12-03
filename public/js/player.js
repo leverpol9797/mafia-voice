@@ -164,6 +164,8 @@ function subtitle() {
   return '';
 }
 
+let roleHidden = localStorage.getItem('mafia.roleHidden') === '1';
+
 function renderRole(you) {
   const card = $('#roleCard');
   if (!you.role) {
@@ -171,10 +173,19 @@ function renderRole(you) {
     return;
   }
   card.classList.remove('hidden');
-  card.classList.toggle('mafia', you.team === 'mafia');
-  $('#roleName').textContent = you.roleName || '';
-  $('#roleDesc').textContent = you.roleDesc || '';
-  $('#roleLabel').textContent = you.team === 'mafia' ? 'نقش شما — تیم مافیا' : 'نقش شما — شهر';
+
+  // دکمه‌ی مخفی کردن نقش (هر بازیکن نقش خودش را می‌تواند پنهان کند)
+  let hideBtn = $('#roleHideBtn');
+  if (!hideBtn) {
+    hideBtn = el('button', { id: 'roleHideBtn', class: 'btn-sm btn-ghost', style: 'margin-top: 8px' });
+    hideBtn.addEventListener('click', () => {
+      roleHidden = !roleHidden;
+      localStorage.setItem('mafia.roleHidden', roleHidden ? '1' : '0');
+      render();
+    });
+    card.append(hideBtn);
+  }
+  hideBtn.textContent = roleHidden ? '👁️ نمایش نقش' : '🙈 مخفی کردن نقش';
 
   let extra = $('#roleExtra');
   if (!extra) {
@@ -182,6 +193,19 @@ function renderRole(you) {
     card.append(extra);
   }
   extra.innerHTML = '';
+
+  if (roleHidden) {
+    card.classList.remove('mafia');
+    $('#roleLabel').textContent = 'نقش شما';
+    $('#roleName').textContent = '••••••';
+    $('#roleDesc').textContent = 'نقش شما مخفی شده است. برای دیدن، «نمایش نقش» را بزنید.';
+    return;
+  }
+
+  card.classList.toggle('mafia', you.team === 'mafia');
+  $('#roleName').textContent = you.roleName || '';
+  $('#roleDesc').textContent = you.roleDesc || '';
+  $('#roleLabel').textContent = you.team === 'mafia' ? 'نقش شما — تیم مافیا' : 'نقش شما — شهر';
   if (you.team === 'mafia' && you.teammates?.length) {
     const names = you.teammates
       .map((id) => playerById(id))

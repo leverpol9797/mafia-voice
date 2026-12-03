@@ -12,8 +12,9 @@ npm test
 ✓ tests/engine.test.ts (26 tests)
 ✓ tests/audio.test.ts  ( 9 tests)
 ✓ tests/auth.test.ts   ( 5 tests)
-Test Files  3 passed (3)
-     Tests 40 passed (40)
+✓ tests/room.test.ts   ( 4 tests)
+Test Files  4 passed (4)
+     Tests 44 passed (44)
 ```
 
 ### پوشش قواعد (`tests/engine.test.ts`)
@@ -30,6 +31,12 @@ Test Files  3 passed (3)
 - snapshot: round-trip کامل JSON
 - فیلتر state: بازیکن نقش دیگران را نمی‌بیند، راوی God View کامل دارد
 - فیلتر state: در لابی بازیکن زنده است و نقش‌ها را نمی‌بیند؛ راوی پیش‌نمایش و تنظیمات دارد
+
+### انتخاب بازیکن + توزیع رندوم نقش (`tests/room.test.ts`)
+
+- راوی زیرمجموعه انتخاب می‌کند؛ نقش‌های انتخاب‌شده بین بازیکن‌های انتخاب‌شده رندوم توزیع می‌شود
+- غیر انتخاب‌شده‌ها وارد بازی نمی‌شوند؛ مجموعه‌ی نقش‌ها دقیقاً همان نقش‌های انتخاب‌شده است
+- بدون انتخاب همه وارد می‌شوند؛ حداقل ۴ بازیکن انتخاب‌شده؛ توزیع رندوم (ترتیب صندلی متغیر)
 
 ### پوشش هویت (`tests/auth.test.ts`)
 

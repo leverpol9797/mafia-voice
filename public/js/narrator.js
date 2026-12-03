@@ -245,7 +245,7 @@ function renderMain() {
   }
 
   if (s.phase === 'lobby') {
-    box.append(btn('شروع بازی', 'btn-primary', () => cmd('start'), !s.canStart));
+    box.append(btn('شروع بازی', 'btn-primary', () => cmd('start'), selectedCount() < 4 || !s.canStart));
     box.append(btn('ویرایش نقش‌ها', '', openRoles));
     box.append(btn('تنظیمات', '', openSettings));
     box.append(btn('میوت همه', '', () => cmd('mute', { on: true })));
@@ -307,6 +307,17 @@ function renderMain() {
   }));
 }
 
+// بازیکن‌های انتخاب‌شده برای شروع بازی (state از سرور)
+function selectedPlayerIds() {
+  const players = state?.players ?? [];
+  const sel = state?.selectedPlayerIds;
+  if (sel === null || sel === undefined) return players.map((p) => p.id);
+  const set = new Set(sel);
+  return players.filter((p) => set.has(p.id)).map((p) => p.id);
+}
+function selectedCount() { return selectedPlayerIds().length; }
+function setSelection(ids) { cmd('players.select', { playerIds: ids }); }
+
 function renderContext() {
   const box = $('#contextPanel');
   box.innerHTML = '';
@@ -314,13 +325,29 @@ function renderContext() {
   const g = s.god;
 
   if (s.phase === 'lobby') {
-    box.append(el('h3', { text: 'بازیکنان' }));
-    const list = el('div', { class: 'chip-list' });
+    box.append(el('h3', { text: 'انتخاب بازیکن‌ها' }));
+    const selected = selectedPlayerIds();
+    const list = el('div', { class: 'stack', style: 'gap:6px' });
     for (const p of s.players) {
-      list.append(el('span', { class: 'chip', text: `${p.seat}. ${p.name} ${p.connected ? '' : '(قطع)'}` }));
+      const cb = el('input', { type: 'checkbox' });
+      cb.checked = selected.includes(p.id);
+      cb.addEventListener('change', () => {
+        const cur = selectedPlayerIds();
+        const next = cb.checked ? [...cur, p.id] : cur.filter((x) => x !== p.id);
+        setSelection(next);
+      });
+      list.append(el('label', { class: 'row', style: 'gap:8px;cursor:pointer;margin:0' }, [
+        cb,
+        el('span', { text: `${p.seat}. ${p.name} ${p.connected ? '' : '(قطع)'}` }),
+      ]));
     }
     if (!s.players.length) list.append(el('span', { class: 'chip', text: 'هنوز کسی وارد نشده' }));
     box.append(list);
+    const selRow = el('div', { class: 'row' });
+    selRow.append(btn('انتخاب همه', 'btn-sm', () => setSelection(s.players.map((p) => p.id))));
+    selRow.append(btn('هیچ‌کس', 'btn-sm', () => setSelection([])));
+    selRow.append(el('span', { class: 'badge', text: `انتخاب‌شده: ${selectedCount()} / ${s.players.length}` }));
+    box.append(selRow);
     if (s.validation) {
       for (const w of s.validation.warnings) box.append(el('div', { class: 'badge badge-gold', text: w }));
       for (const e of s.validation.errors) box.append(el('div', { class: 'badge badge-red', text: e }));
@@ -750,7 +777,7 @@ function openSettings() {
 }
 
 function openRoles() {
-  const count = state.players.length || 6;
+  const count = selectedCount() || state.players.length || 6;
   const counts = {};
   const current = state.roleNames
     ? state.roleNames.map((r) => r.id)

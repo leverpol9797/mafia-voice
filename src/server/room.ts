@@ -76,6 +76,7 @@ export class Room {
   settingsOverride: Partial<Settings> | null = null;
   reports: { at: number; reporterId: string; targetId: string; reason: string }[] = [];
   bannedIps = new Set<string>(); // best-effort: IP هش‌شده، فقط حافظه
+  selectedPlayerIds: string[] | null = null; // زیرمجموعه‌ی انتخاب‌شده توسط راوی (null = همه)
   lastActivity = Date.now();
   dirty = false;
   onDirty: (() => void) | null = null;
@@ -104,7 +105,15 @@ export class Room {
       narratorOnline: this.narratorOnline,
       rolesOverride: this.rolesOverride,
       settingsOverride: this.settingsOverride,
+      selectedPlayerIds: this.selectedPlayerIds,
     };
+  }
+
+  effectiveMembers(): Member[] {
+    const all = [...this.members.values()].sort((a, b) => a.seat - b.seat);
+    if (this.selectedPlayerIds === null) return all;
+    const sel = new Set(this.selectedPlayerIds);
+    return all.filter((m) => sel.has(m.id));
   }
 
   touch(): void {
@@ -403,9 +412,22 @@ export class Room {
     switch (cmd) {
       case 'start': {
         if (g && g.state.phase !== 'lobby') return this.sendError(client, 'بازی قبلاً شروع شده است.');
-        const members = [...this.members.values()].sort((a, b) => a.seat - b.seat);
+        // راوی می‌تواند زیرمجموعه‌ی بازیکن‌ها را انتخاب کند
+        let members = this.effectiveMembers();
+        const selected = Array.isArray(v.playerIds) ? (v.playerIds as string[]) : null;
+        if (selected && selected.length) {
+          const sel = new Set(selected);
+          members = [...this.members.values()].sort((a, b) => a.seat - b.seat).filter((m) => sel.has(m.id));
+        }
         if (members.length < 4) return this.sendError(client, 'حداقل ۴ بازیکن لازم است.');
-        const roles = Array.isArray(v.roles) ? (v.roles as RoleId[]) : this.rolesOverride ?? presetFor(members.length);
+        // فهرست نقش‌های انتخاب‌شده
+        const savedRoles = Array.isArray(v.roles)
+          ? (v.roles as RoleId[])
+          : this.rolesOverride;
+        if (savedRoles && savedRoles.length !== members.length) {
+          return this.sendError(client, `تعداد نقش‌های انتخاب‌شده (${savedRoles.length}) با تعداد بازیکن‌های انتخاب‌شده (${members.length}) برابر نیست.`);
+        }
+        const roles = savedRoles && savedRoles.length === members.length ? savedRoles : presetFor(members.length);
         const check = validateRoleList(roles, members.length);
         if (check.errors.length) return this.sendError(client, check.errors.join(' '));
         try {
@@ -542,6 +564,15 @@ export class Room {
       case 'lock':
         this.locked = v.on !== false;
         break;
+      case 'players.select': {
+        if (Array.isArray(v.playerIds)) {
+          const ids = new Set([...this.members.keys()]);
+          this.selectedPlayerIds = (v.playerIds as string[]).filter((id) => ids.has(id));
+        } else {
+          this.selectedPlayerIds = null;
+        }
+        break;
+      }
       case 'roles.set':
         this.rolesOverride = Array.isArray(v.roles) ? (v.roles as RoleId[]) : null;
         break;

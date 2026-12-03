@@ -16,6 +16,7 @@ export interface ViewSource {
   narratorOnline: boolean;
   rolesOverride: RoleId[] | null;
   settingsOverride: Partial<Settings> | null;
+  selectedPlayerIds?: string[] | null;
 }
 
 export interface Viewer {
@@ -63,7 +64,9 @@ export function viewerChannel(src: ViewSource, viewer: Viewer): string {
 }
 
 function lobbyView(src: ViewSource, viewer: Viewer): Record<string, unknown> {
-  const members = [...src.members.values()].sort((a, b) => a.seat - b.seat);
+  const allMembers = [...src.members.values()].sort((a, b) => a.seat - b.seat);
+  const selectedIds = src.selectedPlayerIds ?? null;
+  const members = selectedIds === null ? allMembers : allMembers.filter((m) => selectedIds.includes(m.id));
   const roles = src.rolesOverride ?? presetFor(members.length);
   const validation = validateRoleList(roles, members.length);
   const isNarrator = viewer.role === 'narrator';
@@ -74,7 +77,7 @@ function lobbyView(src: ViewSource, viewer: Viewer): Record<string, unknown> {
     locked: src.locked,
     paused: false,
     narratorOnline: src.narratorOnline,
-    players: members.map((m) => ({
+    players: allMembers.map((m) => ({
       id: m.id,
       seat: m.seat,
       name: m.name,
@@ -83,6 +86,7 @@ function lobbyView(src: ViewSource, viewer: Viewer): Record<string, unknown> {
       muted: m.muted,
       speaking: false,
     })),
+    selectedPlayerIds: selectedIds,
     you: {
       isNarrator,
       id: viewer.id,
