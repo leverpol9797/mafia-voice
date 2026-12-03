@@ -102,10 +102,6 @@
     <div id="modalHost"></div>
     <script src="/vendor/qrcode.js"></script>
     <script type="module" src="/js/narrator.js?v=3"></script>
-        <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-      }
-    </script>
+  <script type="module" src="/js/pwa.js?v=3"></script>
 </body>
 </html>
