@@ -52,7 +52,7 @@ async function main() {
   const narrator = new WebSocket(BASE);
   const created = await new Promise<any>((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('create timeout')), 5000);
-    narrator.on('open', () => narrator.send(JSON.stringify({ t: 'narrator.create' })));
+    narrator.on('open', () => narrator.send(JSON.stringify({ t: 'narrator.create', key: process.env.NARRATOR_KEY || undefined })));
     narrator.on('message', (d, bin) => {
       if (bin) return;
       const m = JSON.parse(d.toString());

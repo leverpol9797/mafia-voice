@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { timingSafeEqual } from 'node:crypto';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { RoomManager } from './server/rooms.js';
 import type { Room } from './server/room.js';
@@ -12,7 +13,10 @@ import { normalizeRoomCode } from './server/ids.js';
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = '0.0.0.0';
 const DATA_DIR = resolve(process.env.DATA_DIR ?? './data');
-const MAX_ROOMS = Number(process.env.MAX_ROOMS ?? 20);
+const MAX_ROOMS = Number(process.env.MAX_ROOMS ?? 3);
+const NARRATOR_KEY = process.env.NARRATOR_KEY ?? ''; // کلید صرفاً برای ساخت اتاق (بدون حساب کاربری)
+const NARRATOR_RATE_LIMIT = 5;
+const NARRATOR_RATE_WINDOW_MS = 60_000;
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
 const manager = new RoomManager(DATA_DIR, MAX_ROOMS);
@@ -120,6 +124,7 @@ const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
 
 const ipCounts = new Map<string, number>();
 const MAX_CONN_PER_IP = 40;
+const narratorAttempts = new Map<string, { count: number; resetAt: number }>();
 
 function clientIp(req: IncomingMessage): string {
   const xff = req.headers['x-forwarded-for'];
@@ -181,6 +186,18 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
     }
 
     if (msg.t === 'narrator.create') {
+      if (NARRATOR_KEY) {
+        const key = typeof msg.key === 'string' ? msg.key : '';
+        const ok = key.length === NARRATOR_KEY.length && timingSafeEqual(Buffer.from(key, 'utf8'), Buffer.from(NARRATOR_KEY, 'utf8'));
+        const att = narratorAttempts.get(ip);
+        const count = ok ? 0 : (att?.count ?? 0) + 1;
+        if (!ok) {
+          narratorAttempts.set(ip, { count, resetAt: Date.now() + NARRATOR_RATE_WINDOW_MS });
+          if (count > NARRATOR_RATE_LIMIT) return fail('تعداد دفعات تلاش برای ساخت اتاق بیش از حد شد؛ بعداً امتحان کنید.');
+          return fail('کلید راوی اشتباه است.');
+        }
+        narratorAttempts.delete(ip);
+      }
       const room = manager.createRoom();
       if (!room) return fail('ظرفیت ساخت اتاق پر است؛ کمی بعد تلاش کنید.');
       const r = room.joinNarrator(ws, room.narratorToken, ip);

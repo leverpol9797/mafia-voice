@@ -4,7 +4,7 @@ import { AudioEngine } from './audio.js';
 
 applyTheme();
 
-const code = (qs('code') || localStorage.getItem('mafia.lastRoom') || '').toUpperCase();
+const code = (qs('code') || qs('room') || localStorage.getItem('mafia.lastRoom') || '').toUpperCase();
 if (!code) location.href = '/';
 localStorage.setItem('mafia.lastRoom', code);
 

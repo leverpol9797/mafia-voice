@@ -3,7 +3,7 @@ import { z } from 'zod';
 /** پیام‌های JSON کلاینت → سرور */
 export const clientMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('hello'), name: z.string().min(1).max(24) }),
-  z.object({ t: z.literal('narrator.create'), name: z.string().max(24).optional() }),
+  z.object({ t: z.literal('narrator.create'), name: z.string().max(24).optional(), key: z.string().min(1).max(64).optional() }),
   z.object({ t: z.literal('narrator.join'), code: z.string().min(4).max(12), token: z.string().min(8) }),
   z.object({ t: z.literal('player.join'), code: z.string().min(4).max(12), name: z.string().min(1).max(24), token: z.string().optional() }),
   z.object({ t: z.literal('resume'), token: z.string().min(8) }),

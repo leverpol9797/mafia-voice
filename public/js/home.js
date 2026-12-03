@@ -5,7 +5,7 @@ applyTheme();
 
 const savedName = localStorage.getItem('mafia.name') || '';
 $('#name').value = savedName;
-$('#code').value = qs('code').toUpperCase();
+$('#code').value = (qs('code') || qs('room') || '').toUpperCase();
 
 $$('#tabs button').forEach((b) => {
   b.addEventListener('click', () => {
@@ -43,7 +43,7 @@ $('#createBtn').addEventListener('click', () => {
     },
   });
   net.connect();
-  net.auth({ t: 'narrator.create' });
+  net.auth({ t: 'narrator.create', key: $('#nKey').value.trim() });
   $('#createBtn').disabled = true;
   setTimeout(() => ($('#createBtn').disabled = false), 6000);
 });

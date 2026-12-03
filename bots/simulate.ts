@@ -117,7 +117,7 @@ async function main() {
   console.log(`[sim] connecting to ${BASE}`);
   const narrator = new Bot('narrator');
   await narrator.open();
-  narrator.send({ t: 'narrator.create' });
+  narrator.send({ t: 'narrator.create', key: process.env.NARRATOR_KEY || undefined });
   const created = await new Promise<any>((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('room create timeout')), 5000);
     narrator.ws.on('message', (data, isBinary) => {

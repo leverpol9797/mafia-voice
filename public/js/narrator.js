@@ -26,7 +26,7 @@ const PRESETS = {
   10: ['boss', 'negotiator', 'mafia', 'doctor', 'detective', 'armored', 'sniper', 'reporter', 'citizen', 'citizen'],
 };
 
-let code = (qs('code') || '').toUpperCase();
+let code = (qs('code') || qs('room') || '').toUpperCase();
 let token = qs('token') || '';
 let state = null;
 let stateAt = 0;
@@ -70,7 +70,7 @@ $('#createBtn').addEventListener('click', () => {
     },
   });
   n.connect();
-  n.auth({ t: 'narrator.create' });
+  n.auth({ t: 'narrator.create', key: $('#nKey').value.trim() });
 });
 
 $('#joinBtn').addEventListener('click', () => {

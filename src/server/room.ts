@@ -1,4 +1,5 @@
 import type { WebSocket } from 'ws';
+import { createHash } from 'node:crypto';
 import { Game } from '../engine/game.js';
 import { ROLES, defaultSettings, presetFor, validateRoleList } from '../engine/roles.js';
 import type { RoleId, Settings } from '../engine/types.js';
@@ -11,11 +12,16 @@ import type { ClientMessage } from './protocol.js';
 const MAX_BUFFERED = 256 * 1024;
 const AUDIO_RATE_PER_SEC = 100;
 const MAX_MEMBERS_HARD = Number(process.env.MAX_PLAYERS_HARD || 15);
+const SESSION_TTL_MS = Number(process.env.SESSION_TTL_MS || 90_000); // مدت اعتبار توکن بازیکن برای reconnect (ms)
 
 const BAD_WORDS = [
   'کص', 'کیر', 'کس', 'جنده', 'حرومزاده', 'حروم', 'مادرقحبه', 'قحبه', 'بی‌شرف', 'بی شرف',
   'fuck', 'shit', 'bitch', 'asshole', 'cunt', 'dick',
 ];
+
+function hashIp(ip: string): string {
+  return createHash('sha256').update(ip).digest('hex');
+}
 
 export function sanitizeName(raw: string): string {
   const cleaned = raw.replace(/[\u200c\u200f\u200e]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
@@ -69,6 +75,7 @@ export class Room {
   rolesOverride: RoleId[] | null = null;
   settingsOverride: Partial<Settings> | null = null;
   reports: { at: number; reporterId: string; targetId: string; reason: string }[] = [];
+  bannedIps = new Set<string>(); // best-effort: IP هش‌شده، فقط حافظه
   lastActivity = Date.now();
   dirty = false;
   onDirty: (() => void) | null = null;
@@ -142,9 +149,16 @@ export class Room {
 
   joinPlayer(ws: WebSocket, name: string, resumeToken: string | undefined, ip: string): JoinResult {
     let member: Member | undefined;
+    if (this.bannedIps.has(hashIp(ip))) return { ok: false, error: 'شما از این اتاق مسدود شده‌اید.' };
     if (resumeToken) {
       member = [...this.members.values()].find((m) => m.token === resumeToken);
       if (member?.banned) return { ok: false, error: 'شما از این اتاق مسدود شده‌اید.' };
+      if (member) {
+        const active = [...this.clients.values()].some((c) => c.playerId === member!.id);
+        if (!active && member.lastDisconnectAt && Date.now() - member.lastDisconnectAt > SESSION_TTL_MS) {
+          return { ok: false, error: 'نشست منقضی شده است؛ دوباره با کد اتاق وارد شوید.' };
+        }
+      }
     }
     if (!member) {
       if (this.locked) return { ok: false, error: 'اتاق قفل است.' };
@@ -220,7 +234,10 @@ export class Room {
       const still = [...this.clients.values()].some((c) => c.playerId === client.playerId);
       if (!still) {
         const m = this.members.get(client.playerId);
-        if (m) m.connected = false;
+        if (m) {
+          m.connected = false;
+          m.lastDisconnectAt = Date.now();
+        }
         const p = this.game?.byId(client.playerId);
         if (p) p.connected = false;
       }
@@ -689,7 +706,13 @@ export class Room {
   removeMember(playerId: string, ban: boolean): void {
     const m = this.members.get(playerId);
     if (!m) return;
-    if (ban) m.banned = true;
+    if (ban) {
+      m.banned = true;
+      // best-effort: IPهای در حال اتصال این بازیکن را (هش‌شده) هم مسدود کن
+      for (const c of this.clients.values()) {
+        if (c.playerId === playerId) this.bannedIps.add(hashIp(c.ip));
+      }
+    }
     for (const c of [...this.clients.values()]) {
       if (c.playerId === playerId) {
         try {
@@ -772,7 +795,7 @@ export class Room {
   static fromSnapshot(snap: RoomSnapshot): Room {
     const room = new Room(snap.code, snap.narratorToken, snap.createdAt);
     room.locked = snap.locked;
-    room.members = new Map(snap.members.map((m) => [m.id, { ...m, connected: false }]));
+    room.members = new Map(snap.members.map((m) => [m.id, { ...m, connected: false, lastDisconnectAt: undefined }]));
     room.rolesOverride = (snap.rolesOverride as RoleId[] | null) ?? null;
     room.settingsOverride = (snap.settingsOverride as Partial<Settings> | null) ?? null;
     room.privateState = snap.privateState ?? { active: false, targets: [] };

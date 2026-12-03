@@ -9,6 +9,7 @@ export interface Member {
   joinedAt: number;
   muted: boolean;
   banned: boolean;
+  lastDisconnectAt?: number;
 }
 
 export interface Client {

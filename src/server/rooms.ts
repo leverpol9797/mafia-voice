@@ -4,7 +4,7 @@ import { Room } from './room.js';
 import { roomCode, token } from './ids.js';
 import type { RoomSnapshot } from './types.js';
 
-const IDLE_MS = 6 * 60 * 60 * 1000; // ۶ ساعت بی‌استفاده
+const IDLE_MS = 30 * 60 * 1000; // ۳۰ دقیقه بی‌استفاده → حذف خودکار اتاق
 
 export class RoomManager {
   rooms = new Map<string, Room>();
@@ -14,7 +14,7 @@ export class RoomManager {
 
   constructor(
     private dataDir: string,
-    private maxRooms = Number(process.env.MAX_ROOMS || 20),
+    private maxRooms = Number(process.env.MAX_ROOMS ?? 3),
   ) {
     this.file = join(dataDir, 'rooms.json');
     try {
