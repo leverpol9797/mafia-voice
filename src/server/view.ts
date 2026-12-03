@@ -89,6 +89,7 @@ function lobbyView(src: ViewSource, viewer: Viewer): Record<string, unknown> {
       playerId: viewer.playerId,
       name: members.find((m) => m.id === viewer.playerId)?.name ?? (isNarrator ? 'راوی' : ''),
       seat: members.find((m) => m.id === viewer.playerId)?.seat ?? null,
+      alive: true,
       rtt: viewer.rtt,
       codec: viewer.codec,
       audioReady: viewer.audioReady,

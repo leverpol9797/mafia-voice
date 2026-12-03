@@ -241,7 +241,7 @@ function renderActions(you) {
     ]));
     return;
   }
-  if (!you.alive) {
+  if (you.alive === false) {
     box.append(el('div', { class: 'phase-banner' }, [el('div', { class: 'icon', text: '👻' }), el('div', {}, [el('h3', { text: 'شما خارج شده‌اید' }), el('div', { class: 'small muted', text: 'می‌توانید بقیه‌ی بازی را بشنوید.' })])]));
     return;
   }
