@@ -12,7 +12,7 @@ import { normalizeRoomCode } from './server/ids.js';
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = '0.0.0.0';
 const DATA_DIR = resolve(process.env.DATA_DIR ?? './data');
-const MAX_ROOMS = Number(process.env.MAX_ROOMS ?? 5);
+const MAX_ROOMS = Number(process.env.MAX_ROOMS ?? 20);
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
 const manager = new RoomManager(DATA_DIR, MAX_ROOMS);
@@ -36,6 +36,7 @@ const PAGES: Record<string, string> = {
   '/play': 'play.html',
   '/narrator': 'narrator.html',
   '/audio-test': 'audio-test.html',
+  '/help': 'help.html',
 };
 
 function securityHeaders(res: ServerResponse): void {
