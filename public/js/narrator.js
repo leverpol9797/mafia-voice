@@ -312,7 +312,6 @@ function renderContext() {
   box.innerHTML = '';
   const s = state;
   const g = s.god;
-  if (!g) return;
 
   if (s.phase === 'lobby') {
     box.append(el('h3', { text: 'بازیکنان' }));
@@ -320,6 +319,7 @@ function renderContext() {
     for (const p of s.players) {
       list.append(el('span', { class: 'chip', text: `${p.seat}. ${p.name} ${p.connected ? '' : '(قطع)'}` }));
     }
+    if (!s.players.length) list.append(el('span', { class: 'chip', text: 'هنوز کسی وارد نشده' }));
     box.append(list);
     if (s.validation) {
       for (const w of s.validation.warnings) box.append(el('div', { class: 'badge badge-gold', text: w }));
@@ -328,6 +328,8 @@ function renderContext() {
     box.append(el('p', { class: 'small muted', text: `نقش‌ها: ${(s.roleNames || []).map((r) => r.name).join('، ')}` }));
     return;
   }
+
+  if (!g) return;
 
   if (s.phase === 'night') {
     box.append(el('h3', { text: 'گام شب' }));

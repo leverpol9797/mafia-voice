@@ -98,21 +98,23 @@ function updateQuality(rtt) {
   text.textContent = `${label} · ${rtt}ms`;
 }
 
-$('#enterBtn').addEventListener('click', async () => {
+$('#enterBtn').addEventListener('click', () => {
   name = $('#joinName').value.trim();
   if (!name) return toast('نام را وارد کنید.', 'err');
   localStorage.setItem('mafia.name', name);
   $('#enterBtn').disabled = true;
-  $('#gateHint').textContent = 'در حال فعال‌سازی میکروفون…';
-
-  try {
-    await audio.enable();
-    await audio.startMic();
-    $('#gateHint').textContent = 'میکروفون فعال شد.';
-  } catch {
-    $('#gateHint').textContent = 'میکروفون فعال نشد؛ می‌توانی فقط گوش کنی.';
-  }
+  $('#gateHint').textContent = 'در حال اتصال به اتاق…';
   connect();
+
+  audio
+    .enable()
+    .then(() => audio.startMic())
+    .then(() => {
+      $('#gateHint').textContent = 'میکروفون فعال شد.';
+    })
+    .catch(() => {
+      $('#gateHint').textContent = 'میکروفون فعال نشد؛ می‌توانی فقط گوش کنی.';
+    });
 });
 
 $('#muteBtn').addEventListener('click', () => {

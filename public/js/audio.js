@@ -34,21 +34,43 @@ export class AudioEngine {
     this.lastLevel = 0;
     this.started = false;
     this.lowBandwidth = false;
+    this.enabling = null;
   }
 
   async enable() {
-    if (!this.ctx) {
-      this.ctx = new AudioContext({ sampleRate: SAMPLE_RATE, latencyHint: 'interactive' });
-      this.master = this.ctx.createGain();
-      this.master.gain.value = 1;
-      this.master.connect(this.ctx.destination);
-      this.remoteGain = this.ctx.createGain();
-      this.remoteGain.gain.value = 1;
-      this.remoteGain.connect(this.master);
-      await this.ctx.audioWorklet.addModule('/js/capture-worklet.js');
+    if (this.enabling) return this.enabling;
+    this.enabling = (async () => {
+      if (!this.ctx) {
+        this.ctx = new AudioContext({ sampleRate: SAMPLE_RATE, latencyHint: 'interactive' });
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 1;
+        this.master.connect(this.ctx.destination);
+        this.remoteGain = this.ctx.createGain();
+        this.remoteGain.gain.value = 1;
+        this.remoteGain.connect(this.master);
+        try {
+          await this.ctx.audioWorklet.addModule('/js/capture-worklet.js');
+        } catch (e) {
+          this.onError('بارگذاری پردازشگر صدا ناموفق بود؛ فقط پخش ممکن است.');
+        }
+      }
+      if (this.ctx.state !== 'running') {
+        try {
+          await Promise.race([
+            this.ctx.resume(),
+            new Promise((r) => setTimeout(r, 1500)),
+          ]);
+        } catch {
+          /* ignore */
+        }
+      }
+      await this.requestWakeLock();
+    })();
+    try {
+      await this.enabling;
+    } finally {
+      this.enabling = null;
     }
-    if (this.ctx.state !== 'running') await this.ctx.resume();
-    await this.requestWakeLock();
   }
 
   async startMic() {
@@ -68,14 +90,21 @@ export class AudioEngine {
       this.onError('دسترسی به میکروفون ممکن نشد: ' + (e?.message || e));
       throw e;
     }
-    this.source = this.ctx.createMediaStreamSource(this.stream);
-    this.node = new AudioWorkletNode(this.ctx, 'capture-processor');
-    const silent = this.ctx.createGain();
-    silent.gain.value = 0;
-    this.source.connect(this.node);
-    this.node.connect(silent);
-    silent.connect(this.ctx.destination);
-    this.node.port.onmessage = (ev) => this.handlePcm(ev.data);
+    try {
+      this.source = this.ctx.createMediaStreamSource(this.stream);
+      this.node = new AudioWorkletNode(this.ctx, 'capture-processor');
+      const silent = this.ctx.createGain();
+      silent.gain.value = 0;
+      this.source.connect(this.node);
+      this.node.connect(silent);
+      silent.connect(this.ctx.destination);
+      this.node.port.onmessage = (ev) => this.handlePcm(ev.data);
+    } catch (e) {
+      this.onError('راه‌اندازی پردازش میکروفون ناموفق بود.');
+      this.stream.getTracks().forEach((t) => t.stop());
+      this.stream = null;
+      throw e;
+    }
     await this.setupEncoder();
     this.started = true;
     document.addEventListener('visibilitychange', () => {
