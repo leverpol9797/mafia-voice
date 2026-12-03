@@ -13,6 +13,7 @@ const MAX_BUFFERED = 256 * 1024;
 const AUDIO_RATE_PER_SEC = 100;
 const MAX_MEMBERS_HARD = Number(process.env.MAX_PLAYERS_HARD || 15);
 const SESSION_TTL_MS = Number(process.env.SESSION_TTL_MS || 90_000); // مدت اعتبار توکن بازیکن برای reconnect (ms)
+const DISCONNECT_GRACE_MS = Number(process.env.DISCONNECT_GRACE_MS || 3000); // مهلت قبل از اعلام «قطع» (ms) تا reconnect فرصت داشته باشد
 
 const BAD_WORDS = [
   'کص', 'کیر', 'کس', 'جنده', 'حرومزاده', 'حروم', 'مادرقحبه', 'قحبه', 'بی‌شرف', 'بی شرف',
@@ -242,13 +243,20 @@ export class Room {
     } else if (client.playerId) {
       const still = [...this.clients.values()].some((c) => c.playerId === client.playerId);
       if (!still) {
-        const m = this.members.get(client.playerId);
-        if (m) {
-          m.connected = false;
-          m.lastDisconnectAt = Date.now();
-        }
-        const p = this.game?.byId(client.playerId);
-        if (p) p.connected = false;
+        const pid = client.playerId;
+        const m = this.members.get(pid);
+        if (m) m.lastDisconnectAt = Date.now(); // مهلت session برای resume
+        // grace period: فوراً «قطع» اعلام نکن؛ شاید همین لحظه برگردد
+        setTimeout(() => {
+          const active = [...this.clients.values()].some((c) => c.playerId === pid);
+          if (active) return;
+          const mm = this.members.get(pid);
+          if (mm) mm.connected = false;
+          const p = this.game?.byId(pid);
+          if (p) p.connected = false;
+          this.touch();
+          this.broadcastState();
+        }, DISCONNECT_GRACE_MS);
       }
     }
     this.touch();

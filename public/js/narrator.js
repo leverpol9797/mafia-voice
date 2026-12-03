@@ -245,7 +245,9 @@ function renderMain() {
   }
 
   if (s.phase === 'lobby') {
-    box.append(btn('شروع بازی', 'btn-primary', () => cmd('start'), selectedCount() < 4 || !s.canStart));
+    const blockReason = startBlockReason(s);
+    box.append(btn('شروع بازی', 'btn-primary', () => cmd('start'), !!blockReason));
+    if (blockReason) box.append(el('div', { class: 'badge badge-red', style: 'margin:6px 0', text: blockReason }));
     box.append(btn('ویرایش نقش‌ها', '', openRoles));
     box.append(btn('تنظیمات', '', openSettings));
     box.append(btn('میوت همه', '', () => cmd('mute', { on: true })));
@@ -316,6 +318,18 @@ function selectedPlayerIds() {
   return players.filter((p) => set.has(p.id)).map((p) => p.id);
 }
 function selectedCount() { return selectedPlayerIds().length; }
+
+// دلیل غیرفعال بودن «شروع بازی» (اگر غیرفعال باشد)
+function startBlockReason(s) {
+  const n = selectedCount();
+  if (n < 4) return `حداقل ۴ بازیکن انتخاب‌شده لازم است (الان ${n} نفر انتخاب شده).`;
+  if (!s.canStart) {
+    const errs = s.validation?.errors ?? [];
+    if (errs.length) return errs.join(' ');
+    return 'تعداد نقش‌های انتخاب‌شده با تعداد بازیکن‌های انتخاب‌شده برابر نیست؛ «ویرایش نقش‌ها» را باز کنید.';
+  }
+  return null;
+}
 function setSelection(ids) { cmd('players.select', { playerIds: ids }); }
 
 function renderContext() {
