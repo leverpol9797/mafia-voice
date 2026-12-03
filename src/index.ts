@@ -125,6 +125,22 @@ const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
 const ipCounts = new Map<string, number>();
 const MAX_CONN_PER_IP = 40;
 const narratorAttempts = new Map<string, { count: number; resetAt: number }>();
+const joinAttempts = new Map<string, { count: number; resetAt: number }>();
+const JOIN_RATE_LIMIT = 10;
+
+// محافظت در برابر brute-force کد اتاق / توکن: شمارش تلاش‌های ناموفق به‌ازای هر IP
+function joinRateBlocked(ip: string): boolean {
+  const att = joinAttempts.get(ip);
+  if (!att) return false;
+  if (Date.now() > att.resetAt) { joinAttempts.delete(ip); return false; }
+  return att.count >= JOIN_RATE_LIMIT;
+}
+function joinRateFail(ip: string): void {
+  const att = joinAttempts.get(ip);
+  if (!att || Date.now() > att.resetAt) joinAttempts.set(ip, { count: 1, resetAt: Date.now() + NARRATOR_RATE_WINDOW_MS });
+  else att.count++;
+}
+function joinRateReset(ip: string): void { joinAttempts.delete(ip); }
 
 function clientIp(req: IncomingMessage): string {
   const xff = req.headers['x-forwarded-for'];
@@ -217,34 +233,40 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
     }
 
     if (msg.t === 'narrator.join') {
+      if (joinRateBlocked(ip)) return fail('تعداد دفعات تلاش بیش از حد شد؛ بعداً امتحان کنید.');
       const code = normalizeRoomCode(msg.code);
       const room = manager.get(code);
-      if (!room) return fail('اتاق پیدا نشد.');
+      if (!room) { joinRateFail(ip); return fail('اتاق پیدا نشد.'); }
       const r = room.joinNarrator(ws, msg.token, ip);
-      if (!r.ok) return fail(r.error ?? 'خطا');
+      if (!r.ok) { joinRateFail(ip); return fail(r.error ?? 'خطا'); }
+      joinRateReset(ip);
       state.room = room;
       state.client = room.narrator;
       return;
     }
 
     if (msg.t === 'player.join') {
+      if (joinRateBlocked(ip)) return fail('تعداد دفعات تلاش بیش از حد شد؛ بعداً امتحان کنید.');
       const code = normalizeRoomCode(msg.code);
       const room = manager.get(code);
-      if (!room) return fail('اتاق پیدا نشد. کد را بررسی کنید.');
+      if (!room) { joinRateFail(ip); return fail('اتاق پیدا نشد. کد را بررسی کنید.'); }
       const r = room.joinPlayer(ws, msg.name, msg.token, ip);
-      if (!r.ok) return fail(r.error ?? 'ورود ممکن نشد.');
+      if (!r.ok) { joinRateFail(ip); return fail(r.error ?? 'ورود ممکن نشد.'); }
+      joinRateReset(ip);
       state.room = room;
       state.client = [...room.clients.values()].find((c) => c.playerId === r.playerId) ?? null;
       return;
     }
 
     if (msg.t === 'resume') {
+      if (joinRateBlocked(ip)) return fail('تعداد دفعات تلاش بیش از حد شد؛ بعداً امتحان کنید.');
       const found = manager.findByToken(msg.token);
-      if (!found) return fail('نشست پیدا نشد؛ دوباره با کد اتاق وارد شوید.');
+      if (!found) { joinRateFail(ip); return fail('نشست پیدا نشد؛ دوباره با کد اتاق وارد شوید.'); }
       const member = found.room.members.get(found.playerId);
-      if (!member) return fail('نشست منقضی شده است.');
+      if (!member) { joinRateFail(ip); return fail('نشست منقضی شده است.'); }
       const r = found.room.joinPlayer(ws, member.name, msg.token, ip);
-      if (!r.ok) return fail(r.error ?? 'اتصال مجدد ممکن نشد.');
+      if (!r.ok) { joinRateFail(ip); return fail(r.error ?? 'اتصال مجدد ممکن نشد.'); }
+      joinRateReset(ip);
       state.room = found.room;
       state.client = [...found.room.clients.values()].find((c) => c.playerId === r.playerId) ?? null;
       return;
