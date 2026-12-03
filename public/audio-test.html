@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>تست صدا — مافیا صوتی</title>
+    <link rel="stylesheet" href="/css/app.css?v=2" />
+  </head>
+  <body>
+    <header class="appbar">
+      <div class="appbar-inner">
+        <div class="brand">🎚️ تست صدا</div>
+        <div class="grow"></div>
+        <a class="btn btn-sm" href="/">بازگشت</a>
+      </div>
+    </header>
+    <main class="wrap wrap-narrow stack">
+      <div class="card stack">
+        <h3>وضعیت مرورگر</h3>
+        <div id="support" class="stack small"></div>
+      </div>
+
+      <div class="card stack">
+        <h3>تست میکروفون</h3>
+        <div class="meter"><i id="level" style="width: 0%"></i></div>
+        <div class="row">
+          <button id="micBtn" class="btn-primary">روشن کردن میکروفون</button>
+          <span class="badge" id="codecBadge">codec: —</span>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <h3>تست رفت‌وبرگشت محلی</h3>
+        <p class="small muted">۳ ثانیه ضبط، سپس پخش. تأخیر تقریبی پردازش محلی اندازه‌گیری می‌شود.</p>
+        <div class="row">
+          <button id="loopBtn">ضبط و پخش</button>
+          <span class="badge" id="loopResult">—</span>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <h3>اتصال به اتاق (تست رله)</h3>
+        <div class="row">
+          <input id="roomCode" class="code-input" maxlength="6" placeholder="ABC123" />
+          <input id="roomName" placeholder="نام تست" />
+          <button id="joinBtn">اتصال</button>
+        </div>
+        <div class="small muted" id="netInfo">—</div>
+        <div class="small muted" id="netStats">—</div>
+      </div>
+    </main>
+    <script type="module" src="/js/audiotest.js?v=2"></script>
+  </body>
+</html>

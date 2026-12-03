@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1020" />
+    <title>مافیا صوتی — راوی</title>
+    <link rel="stylesheet" href="/css/app.css?v=2" />
+    <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="appbar">
+      <div class="appbar-inner">
+        <div class="brand">🎙️ <span>راوی</span> <span class="badge" id="codeBadge">—</span></div>
+        <span class="badge" id="phaseBadge">—</span>
+        <div class="grow"></div>
+        <button class="btn-sm" id="audioBtn">🔊 فعال‌سازی صدا</button>
+        <span class="badge hide-sm" id="connBadge"><span class="dot" id="connDot"></span><span id="connText">—</span></span>
+        <div class="timer" id="timer">—</div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="setup" class="card wrap-narrow stack">
+        <h2>ورود راوی</h2>
+        <p class="small muted">اتاق جدید بسازید یا با کد و توکن راوی وارد شوید.</p>
+        <button id="createBtn" class="btn-primary btn-lg btn-block">ساخت اتاق جدید</button>
+        <div class="divider"></div>
+        <div>
+          <label>کد اتاق</label>
+          <input id="inCode" class="code-input" maxlength="6" placeholder="ABC123" />
+        </div>
+        <div>
+          <label>توکن راوی</label>
+          <input id="inToken" placeholder="توکن" />
+        </div>
+        <button id="joinBtn" class="btn-block">ورود</button>
+      </section>
+
+      <section id="panel" class="hidden">
+        <div class="layout-3">
+          <aside class="stack">
+            <div class="card">
+              <div class="row row-between" style="margin-bottom: 8px">
+                <h3 style="margin: 0">God View</h3>
+                <span class="badge" id="counts"></span>
+              </div>
+              <div style="overflow: auto">
+                <table class="god-table">
+                  <thead>
+                    <tr><th>#</th><th>نام</th><th>نقش</th><th>وضعیت</th><th></th></tr>
+                  </thead>
+                  <tbody id="godBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card stack">
+              <h3>اتاق</h3>
+              <div class="row">
+                <button class="btn-sm" id="copyLinkBtn">کپی لینک بازیکنان</button>
+                <button class="btn-sm" id="lockBtn">قفل اتاق</button>
+              </div>
+              <div id="qrBox" class="center"></div>
+              <div class="small muted" id="joinUrl"></div>
+            </div>
+          </aside>
+
+          <section class="stack">
+            <div class="card">
+              <div class="row row-between">
+                <div>
+                  <div class="badge" id="phaseName">—</div>
+                  <h2 id="phaseTitle" style="margin: 6px 0 0">—</h2>
+                </div>
+                <div class="big-timer" id="bigTimer">—</div>
+              </div>
+              <div class="divider"></div>
+              <div class="controls-grid" id="mainControls"></div>
+            </div>
+            <div class="card stack" id="contextPanel"></div>
+          </section>
+
+          <aside class="stack">
+            <div class="card stack" id="inspectionPanel"></div>
+            <div class="card">
+              <div class="row row-between" style="margin-bottom: 8px">
+                <h3 style="margin: 0">لاگ</h3>
+                <button class="btn-sm btn-ghost" id="undoBtn">بازگردانی</button>
+              </div>
+              <div class="log" id="log"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <div id="modalHost"></div>
+    <script src="/vendor/qrcode.js"></script>
+    <script type="module" src="/js/narrator.js?v=2"></script>
+  </body>
+</html>

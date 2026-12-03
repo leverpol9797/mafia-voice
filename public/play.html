@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1020" />
+    <title>مافیا صوتی — بازیکن</title>
+    <link rel="stylesheet" href="/css/app.css?v=2" />
+    <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="appbar">
+      <div class="appbar-inner">
+        <div class="brand">🕵️ <span id="roomCode" class="mono">—</span></div>
+        <span class="badge" id="phaseBadge">—</span>
+        <div class="grow"></div>
+        <span class="badge hide-sm" id="quality"><span class="dot" id="qdot"></span><span id="qtext">—</span></span>
+        <div class="timer" id="timer">—</div>
+        <button class="btn-sm" id="muteBtn" title="بی‌صدا / باصدا">🎙️</button>
+      </div>
+    </header>
+
+    <main class="wrap wrap-narrow stack">
+      <section id="gate" class="card stack center">
+        <div class="logo" style="width: 56px; height: 56px; font-size: 26px">🎧</div>
+        <h2>ورود به بازی</h2>
+        <p class="small">
+          برای فعال شدن میکروفون و پخش صدا، دکمه‌ی زیر را بزنید. در طول بازی صفحه را روشن نگه دارید.
+        </p>
+        <div style="text-align: right">
+          <label for="joinName">نام نمایشی</label>
+          <input id="joinName" maxlength="24" autocomplete="nickname" />
+        </div>
+        <button id="enterBtn" class="btn-primary btn-lg btn-block">ورود به بازی</button>
+        <p class="tiny muted" id="gateHint"></p>
+      </section>
+
+      <section id="app" class="hidden stack">
+        <div class="phase-banner" id="banner">
+          <div class="icon" id="phaseIcon">🌙</div>
+          <div class="grow">
+            <h3 id="phaseTitle">—</h3>
+            <div class="small muted" id="phaseSub">—</div>
+          </div>
+        </div>
+
+        <div class="role-card" id="roleCard">
+          <div class="tiny muted" id="roleLabel">نقش شما</div>
+          <div class="rname" id="roleName">—</div>
+          <div class="small muted" id="roleDesc"></div>
+        </div>
+
+        <div class="card" id="actions"></div>
+
+        <div class="card">
+          <div class="row row-between" style="margin-bottom: 10px">
+            <h3 style="margin: 0">بازیکنان</h3>
+            <span class="tiny muted" id="aliveCount"></span>
+          </div>
+          <div class="players-grid" id="players"></div>
+        </div>
+
+        <div class="card" id="infoCard"></div>
+      </section>
+    </main>
+
+    <div id="connOverlay" class="hidden" style="position: fixed; inset: 0; background: rgba(5,8,16,.85); z-index: 70; display: grid; place-items: center">
+      <div class="card center" style="max-width: 320px">
+        <h3>اتصال قطع شد</h3>
+        <p class="small">در حال تلاش برای اتصال مجدد… صفحه را نبندید.</p>
+        <div class="row" style="justify-content: center"><span class="dot dot-red"></span></div>
+      </div>
+    </div>
+
+    <script type="module" src="/js/player.js?v=2"></script>
+  </body>
+</html>
