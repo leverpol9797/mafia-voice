@@ -210,7 +210,7 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
           code: room.code,
           token: room.narratorToken,
           narratorUrl: `/narrator?code=${room.code}&token=${room.narratorToken}`,
-          joinUrl: `/play?code=${room.code}`,
+          joinUrl: `/?room=${room.code}`,
         }),
       );
       return;

@@ -130,7 +130,7 @@ $('#audioBtn').addEventListener('click', async () => {
   }
 });
 
-$('#copyLinkBtn').addEventListener('click', () => copy(`${location.origin}/play?code=${code}`));
+$('#copyLinkBtn').addEventListener('click', () => copy(`${location.origin}/?room=${code}`));
 $('#lockBtn').addEventListener('click', () => cmd('lock', { on: !state?.locked }));
 $('#undoBtn').addEventListener('click', () => cmd('undo'));
 
@@ -631,7 +631,7 @@ function renderLog() {
 
 function renderQr() {
   if ($('#qrBox').dataset.done === '1') return;
-  const url = `${location.origin}/play?code=${code}`;
+  const url = `${location.origin}/?room=${code}`;
   $('#joinUrl').textContent = url;
   try {
     const qr = window.qrcode(0, 'M');
